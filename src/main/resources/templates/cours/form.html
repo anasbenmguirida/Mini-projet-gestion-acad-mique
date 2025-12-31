@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${cour != null and cour.id != null and cour.id > 0} ? 'Modifier le Cours' : 'Nouveau Cours'">
+        Formulaire Cours
+    </title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .form-group { margin-bottom: 15px; }
+        label { display: inline-block; width: 120px; font-weight: bold; }
+        input[type="text"], textarea {
+            width: 300px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        textarea { width: 500px; height: 100px; }
+        .checkbox-group {
+            margin-top: 10px;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 4px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .checkbox-item { margin-bottom: 8px; }
+        .error {
+            color: #d32f2f;
+            background-color: #ffebee;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+        .success {
+            color: #388e3c;
+            background-color: #e8f5e9;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+        .actions { margin-top: 20px; }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 14px;
+        }
+        .btn-primary {
+            background-color: #2196f3;
+            color: white;
+        }
+        .btn-secondary {
+            background-color: #757575;
+            color: white;
+        }
+        .btn-danger {
+            background-color: #f44336;
+            color: white;
+        }
+        .btn:hover { opacity: 0.9; }
+        .required { color: #f44336; }
+        .form-section {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        small { color: #666; font-size: 12px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Titre dynamique -->
+    <h2 th:text="${cour != null and cour.id != null and cour.id > 0} ? 'Modifier le Cours' : 'Nouveau Cours'">
+        Formulaire Cours
+    </h2>
+
+    <!-- Affichage des messages d'erreur -->
+    <div th:if="${error != null}" class="error">
+        <strong>Erreur :</strong> <span th:text="${error}">Message d'erreur</span>
+    </div>
+
+    <!-- Affichage des messages de succès -->
+    <div th:if="${success != null}" class="success">
+        <strong>Succès :</strong> <span th:text="${success}">Message de succès</span>
+    </div>
+
+    <div class="form-section">
+        <form th:action="@{/cours/save}" method="post" th:object="${cour}">
+
+            <!-- ID caché pour l'édition -->
+            <input type="hidden" th:if="${cour != null and cour.id != null and cour.id > 0}"
+                   th:field="*{id}">
+
+            <!-- Champ Code -->
+            <div class="form-group">
+                <label for="code">Code <span class="required">*</span></label>
+                <input type="text" id="code" name="code"
+                       th:value="${cour != null} ? ${cour.code} : ''"
+                       required
+                       placeholder="Ex: MTH101">
+            </div>
+
+            <!-- Champ Intitulé -->
+            <div class="form-group">
+                <label for="nom">Intitulé <span class="required">*</span></label>
+                <input type="text" id="nom" name="nom"
+                       th:value="${cour != null} ? ${cour.nom} : ''"
+                       required
+                       placeholder="Ex: Mathématiques">
+            </div>
+
+            <!-- Sélection des filières (Checkboxes) -->
+            <div class="form-group">
+                <label>Filieres Associées</label>
+                <div class="checkbox-group">
+                    <!-- Vérification si des filières sont disponibles -->
+                    <div th:if="${filieres != null and not filieres.isEmpty()}">
+                        <div class="checkbox-item" th:each="filiere : ${filieres}">
+                            <input type="checkbox"
+                                   th:id="'filiere_' + ${filiere.id}"
+                                   th:name="filieres"
+                                   th:value="${filiere.id}"
+                                   th:checked="${selectedFiliereIds != null} ?
+                                               ${#lists.contains(selectedFiliereIds, filiere.id)} :
+                                               (${cour != null and cour.filieres != null} ?
+                                                ${#lists.contains(cour.filieres.![id], filiere.id)} :
+                                                false)">
+                            <label th:for="'filiere_' + ${filiere.id}"
+                                   th:text="${filiere.nomFiliere}">
+                                Nom de la filière
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Message si aucune filière disponible -->
+                    <div th:unless="${allFilieres != null and not allFilieres.isEmpty()}">
+                        <p>Aucune filière disponible</p>
+                    </div>
+                </div>
+                <small>Cochez les filières qui dispensent ce cours</small>
+            </div>
+
+            <!-- Boutons d'action -->
+            <div class="actions">
+                <!-- Bouton de soumission -->
+                <button type="submit" class="btn btn-primary">
+                    <span th:text="${cour != null and cour.id != null and cour.id > 0} ? 'Mettre à jour' : 'Créer'">
+                        Soumettre
+                    </span>
+                </button>
+
+                <!-- Bouton Supprimer (visible uniquement en mode édition) -->
+                <a th:if="${cour != null and cour.id != null and cour.id > 0}"
+                   th:href="@{/cours/delete/{id}(id=${cour.id})}"
+                   class="btn btn-danger"
+                   onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce cours ? Cette action est irréversible.');">
+                    Supprimer
+                </a>
+
+                <!-- Bouton Annuler -->
+                <a th:href="@{/cours/all}" class="btn btn-secondary">
+                    Annuler
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

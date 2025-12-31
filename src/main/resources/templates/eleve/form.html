@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${eleve != null and eleve.id != null and eleve.id > 0} ? 'Modifier l\'Élève' : 'Nouvel Élève'">
+        Formulaire Élève
+    </title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .form-section {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: inline-block;
+            width: 120px;
+            font-weight: bold;
+        }
+        input[type="text"],
+        input[type="email"],
+        select {
+            width: 300px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #2196f3;
+        }
+        .error {
+            color: #d32f2f;
+            background-color: #ffebee;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+        .success {
+            color: #388e3c;
+            background-color: #e8f5e9;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+        .actions {
+            margin-top: 20px;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 14px;
+            margin-right: 10px;
+        }
+        .btn-primary {
+            background-color: #2196f3;
+            color: white;
+        }
+        .btn-secondary {
+            background-color: #757575;
+            color: white;
+        }
+        .btn-danger {
+            background-color: #f44336;
+            color: white;
+        }
+        .btn:hover {
+            opacity: 0.9;
+        }
+        .required {
+            color: #f44336;
+        }
+        small {
+            color: #666;
+            font-size: 12px;
+            display: block;
+            margin-top: 5px;
+            margin-left: 120px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Titre dynamique -->
+    <h2 th:text="${eleve != null and eleve.id != null and eleve.id > 0} ? 'Modifier l\'Élève' : 'Nouvel Élève'">
+        Formulaire Élève
+    </h2>
+
+    <!-- Affichage des messages d'erreur -->
+    <div th:if="${error != null}" class="error">
+        <strong>Erreur :</strong> <span th:text="${error}">Message d'erreur</span>
+    </div>
+
+    <!-- Affichage des messages de succès -->
+    <div th:if="${success != null}" class="success">
+        <strong>Succès :</strong> <span th:text="${success}">Message de succès</span>
+    </div>
+
+    <div class="form-section">
+        <form th:action="@{/eleve/save}" method="post">
+
+            <!-- ID caché pour l'édition -->
+            <input type="hidden"
+                   th:if="${eleve != null and eleve.id != null and eleve.id > 0}"
+                   name="id"
+                   th:value="${eleve.id}">
+
+            <!-- Champ Matricule -->
+            <div class="form-group">
+                <label for="matricule">Matricule <span class="required">*</span></label>
+                <input type="text"
+                       id="matricule"
+                       name="matricule"
+                       th:value="${eleve != null} ? ${eleve.matricule} : ''"
+                       required
+                       placeholder="Ex: MAT001">
+                <small>Le matricule doit être unique</small>
+            </div>
+
+            <!-- Champ Nom Complet -->
+            <div class="form-group">
+                <label for="nomComplet">Nom Complet <span class="required">*</span></label>
+                <input type="text"
+                       id="nomComplet"
+                       name="nomComplet"
+                       th:value="${eleve != null} ? ${eleve.nomComplet} : ''"
+                       required
+                       >
+            </div>
+
+            <!-- Sélection de la Filière -->
+            <div class="form-group">
+                <label for="filiere">Filière</label>
+                <select id="filiere" name="filiere">
+                    <option value="">-- Sélectionnez une filière --</option>
+                    <option th:each="filiere : ${filieres}"
+                            th:value="${filiere.id}"
+                            th:text="${filiere.nomFiliere}"
+                            th:selected="${eleve != null and eleve.filiere != null and eleve.filiere.id == filiere.id}">
+                        Nom Filière
+                    </option>
+                </select>
+                <small>Optionnel - Laissez vide si aucune filière</small>
+            </div>
+
+            <!-- Boutons d'action -->
+            <div class="actions">
+                <!-- Bouton de soumission -->
+                <button type="submit" class="btn btn-primary">
+                    <span th:text="${eleve != null and eleve.id != null and eleve.id > 0} ? 'Mettre à jour' : 'Créer'">
+                        Soumettre
+                    </span>
+                </button>
+
+                <!-- Bouton Supprimer (visible uniquement en mode édition) -->
+                <a th:if="${eleve != null and eleve.id != null and eleve.id > 0}"
+                   th:href="@{/eleves/delete/{id}(id=${eleve.id})}"
+                   class="btn btn-danger"
+                   onclick="return confirm('Êtes-vous sûr de vouloir supprimer cet élève ? Cette action est irréversible.');">
+                    Supprimer
+                </a>
+
+                <!-- Bouton Annuler -->
+                <a th:href="@{/eleve/all}" class="btn btn-secondary">
+                    Annuler
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <br>
+    <a th:href="@{/filieres/et-eleves}" class="btn btn-secondary">
+        ← Retour à la liste
+    </a>
+</div>
+</body>
+</html>

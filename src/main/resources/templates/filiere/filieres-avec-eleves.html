@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Filières et leurs Élèves</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #2196f3;
+            margin: 0;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background-color: #2196f3;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #1976d2;
+            transform: translateY(-2px);
+        }
+        .btn-secondary {
+            background-color: #757575;
+            color: white;
+            margin-left: 10px;
+        }
+        .btn-edit {
+            background-color: #4caf50;
+            color: white;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        .filiere-card {
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .filiere-header {
+            background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .filiere-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 0;
+        }
+        .filiere-description {
+            font-size: 14px;
+            margin-top: 5px;
+            opacity: 0.9;
+        }
+        .filiere-stats {
+            background-color: rgba(255,255,255,0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        .eleves-list {
+            padding: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        th {
+            background-color: #f5f5f5;
+            font-weight: bold;
+            color: #333;
+        }
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+        .no-eleves {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-style: italic;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+        .actions {
+            white-space: nowrap;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .badge-success {
+            background-color: #e8f5e9;
+            color: #388e3c;
+        }
+        .badge-warning {
+            background-color: #fff3e0;
+            color: #f57c00;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <div>
+            <h2>📚 Filières et leurs Élèves</h2>
+            <p style="margin: 5px 0 0 0; color: #666;">
+                Vue d'ensemble des filières et des élèves inscrits
+            </p>
+        </div>
+        <div>
+            <a th:href="@{/filieres/ajouter}" class="btn btn-primary">
+                + Nouvelle Filière
+            </a>
+            <a th:href="@{/eleve/ajouter}" class="btn btn-secondary">
+                + Nouvel Élève
+            </a>
+        </div>
+    </div>
+
+    <!-- Liste des filières avec leurs élèves -->
+    <div th:if="${filieres != null and not filieres.isEmpty()}">
+        <div th:each="filiere : ${filieres}" class="filiere-card">
+            <!-- En-tête de la filière -->
+            <div class="filiere-header">
+                <div>
+                    <h3 class="filiere-title" th:text="${filiere.nomFiliere}">
+                        Nom Filière
+                    </h3>
+                    <p class="filiere-description"
+                       th:if="${filiere.description != null and not #strings.isEmpty(filiere.description)}"
+                       th:text="${filiere.description}">
+                        Description de la filière
+                    </p>
+                </div>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <span class="filiere-stats">
+                        <span th:text="${filiere.etudiants != null ? #lists.size(filiere.etudiants) : 0}">0</span>
+                        élève(s)
+                    </span>
+                    <a th:href="@{/filieres/edit/{id}(id=${filiere.id})}"
+                       class="btn btn-edit">
+                        ✏️ Modifier
+                    </a>
+                </div>
+            </div>
+
+            <!-- Liste des élèves de cette filière -->
+            <div class="eleves-list">
+                <div th:if="${filiere.etudiants != null and not filiere.etudiants.isEmpty()}">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Matricule</th>
+                            <th>Nom Complet</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="eleve : ${filiere.etudiants}">
+                            <td>
+                                <strong th:text="${eleve.matricule}">MAT001</strong>
+                            </td>
+                            <td th:text="${eleve.nomComplet}">
+                                Nom Complet
+                            </td>
+                            <td class="actions">
+                                <a th:href="@{/eleve/edit/{id}(id=${eleve.id})}"
+                                   class="btn btn-edit">
+                                    Modifier
+                                </a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Message si aucun élève dans cette filière -->
+                <div th:if="${filiere.etudiants == null or filiere.etudiants.isEmpty()}"
+                     class="no-eleves">
+                    <p>📭 Aucun élève inscrit dans cette filière</p>
+                    <a th:href="@{/eleve/ajouter}" class="btn btn-primary" style="font-size: 12px;">
+                        Ajouter un élève
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Message si aucune filière -->
+    <div th:if="${filieres == null or filieres.isEmpty()}" class="empty-state">
+        <div class="empty-state-icon">📚</div>
+        <h3>Aucune filière enregistrée</h3>
+        <p style="color: #666; margin: 15px 0;">
+            Commencez par créer votre première filière pour organiser vos élèves.
+        </p>
+        <a th:href="@{/filieres/ajouter}" class="btn btn-primary">
+            + Créer la première filière
+        </a>
+    </div>
+
+    <!-- Footer avec liens -->
+    <div style="margin-top: 30px; text-align: center;">
+        <a th:href="@{/}" class="btn btn-secondary">
+            ← Retour à l'accueil
+        </a>
+    </div>
+</div>
+</body>
+</html>

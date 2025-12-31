@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Liste des Élèves</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #2196f3;
+            color: white;
+            font-weight: bold;
+        }
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 14px;
+            margin: 2px;
+        }
+        .btn-primary {
+            background-color: #2196f3;
+            color: white;
+        }
+        .btn-edit {
+            background-color: #4caf50;
+            color: white;
+        }
+        .btn-danger {
+            background-color: #f44336;
+            color: white;
+        }
+        .btn-secondary {
+            background-color: #757575;
+            color: white;
+        }
+        .btn:hover {
+            opacity: 0.9;
+        }
+        .no-filiere {
+            color: #999;
+            font-style: italic;
+        }
+        .actions {
+            white-space: nowrap;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h2>Liste des Élèves</h2>
+        <a th:href="@{/eleve/ajouter}" class="btn btn-primary">
+            + Nouvel Élève
+        </a>
+    </div>
+
+    <!-- Table avec données -->
+    <div th:if="${eleves != null and not eleves.isEmpty()}">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Matricule</th>
+                <th>Nom Complet</th>
+                <th>Filière</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="eleve : ${eleves}">
+                <td th:text="${eleve.id}">1</td>
+                <td th:text="${eleve.matricule}">MAT001</td>
+                <td th:text="${eleve.nomComplet}">Nom Complet</td>
+                <td>
+                        <span th:if="${eleve.filiere != null}"
+                              th:text="${eleve.filiere.nomFiliere}">
+                            Nom Filière
+                        </span>
+                    <span th:unless="${eleve.filiere != null}"
+                          class="no-filiere">
+                            Aucune filière
+                        </span>
+                </td>
+                <td class="actions">
+                    <a th:href="@{/eleve/edit/{id}(id=${eleve.id})}"
+                       class="btn btn-edit">
+                        Modifier
+                    </a>
+                    <a th:href="@{/eleve/delete/{id}(id=${eleve.id})}"
+                       class="btn btn-danger"
+                       onclick="return confirm('Êtes-vous sûr de vouloir supprimer cet élève ?')">
+                        Supprimer
+                    </a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Message si aucun élève -->
+    <div th:if="${eleves == null or eleves.isEmpty()}" class="empty-state">
+        <p>Aucun élève enregistré pour le moment.</p>
+        <a th:href="@{/eleve/ajouter}" class="btn btn-primary">
+            Ajouter le premier élève
+        </a>
+    </div>
+
+    <br>
+    <a th:href="@{/}" class="btn btn-secondary">
+        Accueil
+    </a>
+</div>
+</body>
+</html>

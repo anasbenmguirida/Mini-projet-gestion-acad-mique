@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${filiere != null and filiere.id != null and filiere.id > 0} ? 'Modifier la Filière' : 'Nouvelle Filière'">
+        Formulaire Filière
+    </title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .form-section {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: inline-block;
+            width: 120px;
+            font-weight: bold;
+        }
+        input[type="text"],
+        textarea {
+            width: 300px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        textarea {
+            height: 80px;
+            resize: vertical;
+            font-family: Arial, sans-serif;
+        }
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #2196f3;
+        }
+        .error {
+            color: #d32f2f;
+            background-color: #ffebee;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+        .success {
+            color: #388e3c;
+            background-color: #e8f5e9;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+        .actions {
+            margin-top: 20px;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 14px;
+            margin-right: 10px;
+        }
+        .btn-primary {
+            background-color: #2196f3;
+            color: white;
+        }
+        .btn-secondary {
+            background-color: #757575;
+            color: white;
+        }
+        .btn-danger {
+            background-color: #f44336;
+            color: white;
+        }
+        .btn:hover {
+            opacity: 0.9;
+        }
+        .required {
+            color: #f44336;
+        }
+        .field-hint {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+            margin-left: 120px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Titre dynamique -->
+    <h2 th:text="${filiere != null and filiere.id != null and filiere.id > 0} ? 'Modifier la Filière' : 'Nouvelle Filière'">
+        Formulaire Filière
+    </h2>
+
+    <!-- Affichage des messages d'erreur -->
+    <div th:if="${error != null}" class="error">
+        <strong>Erreur :</strong> <span th:text="${error}">Message d'erreur</span>
+    </div>
+
+    <!-- Affichage des messages de succès -->
+    <div th:if="${success != null}" class="success">
+        <strong>Succès :</strong> <span th:text="${success}">Message de succès</span>
+    </div>
+
+    <div class="form-section">
+        <form th:action="@{/filieres/save}" method="post">
+
+            <!-- ID caché pour l'édition -->
+            <input type="hidden"
+                   th:if="${filiere != null and filiere.id != null and filiere.id > 0}"
+                   name="id"
+                   th:value="${filiere.id}">
+
+            <!-- Champ Nom Filière -->
+            <div class="form-group">
+                <label for="nomFiliere">Nom <span class="required">*</span></label>
+                <input type="text"
+                       id="nomFiliere"
+                       name="nomFiliere"
+                       th:value="${filiere != null} ? ${filiere.nomFiliere} : ''"
+                       required
+                       placeholder="Ex: Informatique">
+                <div class="field-hint">Le nom de la filière</div>
+            </div>
+
+            <!-- Champ Description -->
+            <div class="form-group">
+                <label for="description">Description <span class="required">*</span></label>
+                <textarea id="description"
+                          name="description"
+                          required
+                          placeholder="Description de la filière..."
+                          th:text="${filiere != null} ? ${filiere.description} : ''"></textarea>
+                <div class="field-hint">Une description détaillée de la filière</div>
+            </div>
+
+            <!-- Boutons d'action -->
+            <div class="actions">
+                <!-- Bouton de soumission -->
+                <button type="submit" class="btn btn-primary">
+                    <span th:text="${filiere != null and filiere.id != null and filiere.id > 0} ? 'Mettre à jour' : 'Créer'">
+                        Soumettre
+                    </span>
+                </button>
+
+                <!-- Bouton Supprimer (visible uniquement en mode édition) -->
+                <a th:if="${filiere != null and filiere.id != null and filiere.id > 0}"
+                   th:href="@{/filieres/delete/{id}(id=${filiere.id})}"
+                   class="btn btn-danger"
+                   onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette filière ? Cette action est irréversible.');">
+                    Supprimer
+                </a>
+
+                <!-- Bouton Annuler -->
+                <a th:href="@{/filieres/et-eleves}" class="btn btn-secondary">
+                    Annuler
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <br>
+    <a th:href="@{/}" class="btn btn-secondary">
+        ← Accueil
+    </a>
+</div>
+</body>
+</html>

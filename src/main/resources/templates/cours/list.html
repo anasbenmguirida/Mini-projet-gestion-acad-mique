@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Liste des Cours</title>
+    <style>
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .filiere-badge {
+            display: inline-block;
+            background: #e0e0e0;
+            padding: 2px 8px;
+            margin: 2px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+<h2>Liste des Cours</h2>
+
+<!-- Lien pour ajouter un nouveau cours -->
+<a th:href="@{ajouter}">Nouveau Cours</a>
+<br><br>
+
+<!-- Tableau des cours -->
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Code</th>
+        <th>Intitulé</th>
+        <th>Filieres Associées</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- Boucle sur la liste des cours -->
+    <tr th:each="cour : ${cours}" th:object="${cour}">
+        <td th:text="*{id}">ID</td>
+        <td th:text="*{code}">Code</td>
+        <td th:text="*{nom}">Intitulé</td>
+        <td>
+            <!-- Vérification si des filières existent -->
+            <th:block th:if="*{filieres != null and not filieres.isEmpty()}">
+                <!-- Boucle sur les filières -->
+                <span th:each="filiere : *{filieres}"
+                      class="filiere-badge"
+                      th:text="${filiere.nomFiliere}">
+                        Nom de la filière
+                    </span>
+            </th:block>
+            <!-- Message si aucune filière -->
+            <span th:if="*{filieres == null or filieres.isEmpty()}"
+                  style="color: #999;">
+                    Aucune filière
+                </span>
+        </td>
+        <td>
+            <!-- Lien de modification -->
+            <a th:href="@{edit/{id}(id=*{id})}">Modifier</a>
+            |
+            <!-- Lien de suppression avec confirmation JavaScript -->
+            <a th:href="@{delete/{id}(id=*{id})}"
+               onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce cours ?')">
+                Supprimer
+            </a>
+        </td>
+    </tr>
+
+    <!-- Message si la liste est vide -->
+    <tr th:if="${cours == null or cours.isEmpty()}">
+        <td colspan="5" style="text-align: center; color: #999;">
+            Aucun cours trouvé
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<br>
+<!-- Lien vers l'accueil -->
+<a th:href="@{/}">Accueil</a>
+</body>
+</html>
